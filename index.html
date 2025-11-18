@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puggespill: Hinduismen</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #ffe6cc, #ffcc99);
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  h1 {
+    color: #8b4513;
+    margin-top: 20px;
+  }
+
+  #game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 800px;
+    margin: 30px auto;
+  }
+
+  .card {
+    background-color: #fff8dc;
+    border: 2px solid #8b4513;
+    border-radius: 8px;
+    padding: 15px;
+    cursor: pointer;
+    min-height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 1.3em;
+    transition: background-color 0.3s, transform 0.2s;
+  }
+
+  .card:hover {
+    transform: scale(1.05);
+  }
+
+  .card.flipped {
+    background-color: #ffdead;
+    color: #000;
+  }
+
+  .matched {
+    visibility: hidden;
+  }
+
+  #message {
+    font-size: 1.2em;
+    color: #4b0082;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Puggespill: Hinduismen 🕉️</h1>
+<p>Klikk på kortene for å finne riktig begrep og forklaring!</p>
+<div id="game-board"></div>
+<div id="message"></div>
+
+<script>
+const terms = [
+  {term: "Majoritetsreligion", definition: "Betyr den religionen flest mennesker i ett land tror på."},
+  {term: "Minoritetsreligion", definition: "Er en religion færre mennesker i ett land tror på."},
+  {term: "Dharma", definition: "Å gjøre det som er rett og å leve på en god måte."},
+  {term: "Samsara", definition: "Liv, død og fødsel på nytt."},
+  {term: "Karma", definition: "Det du gjør, enten det er en bra eller dårlig handling, kommer tilbake til deg."},
+  {term: "Atman", definition: "Sjelen din, den delen av deg som aldri dør."},
+  {term: "Brahman", definition: "Den største kraften eller ånden som finnes overalt."},
+  {term: "Trimurti", definition: "Tre viktige guder i hinduismen som sammen styrer verden."},
+  {term: "Avatar", definition: "Når en gud kommer ned til jorden i en menneskelig eller annen form for å hjelpe mennesker."}
+];
+
+// Lag dobbeltsett med kort (begrep + forklaring)
+let cards = [];
+terms.forEach(t => {
+  cards.push({text: t.term, type: "term", match: t.term});
+  cards.push({text: t.definition, type: "definition", match: t.term});
+});
+// Bland kortene tilfeldig
+cards = cards.sort(() => Math.random() - 0.5);
+
+const board = document.getElementById("game-board");
+const message = document.getElementById("message");
+let flippedCards = [];
+let matchedCount = 0;
+
+// Legg til kort på brettet
+cards.forEach(cardData => {
+  const card = document.createElement("div");
+  card.classList.add("card");
+  card.dataset.match = cardData.match;
+  card.dataset.type = cardData.type;
+  card.textContent = "ॐ"; // Hinduistisk symbol på forsiden
+  board.appendChild(card);
+
+  card.addEventListener("click", () => {
+    if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+    card.classList.add("flipped");
+    card.textContent = cardData.text;
+    flippedCards.push(card);
+
+    if (flippedCards.length === 2) {
+      setTimeout(() => {
+        if (flippedCards[0].dataset.match === flippedCards[1].dataset.match &&
+            flippedCards[0].dataset.type !== flippedCards[1].dataset.type) {
+          flippedCards.forEach(c => c.classList.add("matched"));
+          matchedCount += 2;
+          if (matchedCount === cards.length) {
+            message.textContent = "🎉 Gratulerer! Du har lært alle begrepene!";
+          }
+        } else {
+          flippedCards.forEach(c => {
+            c.classList.remove("flipped");
+            c.textContent = "ॐ"; // Vis symbolet igjen
+          });
+        }
+        flippedCards = [];
+      }, 800);
+    }
+  });
+});
+</script>
+
+</body>
+</html>
